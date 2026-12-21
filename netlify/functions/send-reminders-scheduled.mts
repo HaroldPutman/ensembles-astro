@@ -26,8 +26,7 @@ export default async () => {
   const siteUrl = process.env.URL;
 
   if (!apiKey || !siteUrl) {
-    console.error('Missing REMINDER_API_KEY or URL environment variable');
-    return;
+    throw new Error('Missing REMINDER_API_KEY or URL environment variable');
   }
 
   const response = await fetch(`${siteUrl}/api/send-reminders`, {
