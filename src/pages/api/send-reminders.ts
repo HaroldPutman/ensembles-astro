@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { getPool } from '../../lib/db';
 import { sendClassReminderEmail } from '../../lib/email';
 import { isActivityCancelled } from '../../lib/activityStatus';
+import { redactEmail } from '../../lib/redact';
 import { getFirstDate } from '../../lib/datelib';
 import { Temporal } from '@js-temporal/polyfill';
 
@@ -278,7 +279,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         if (dryRun) {
           emailResult.success = true;
           console.log(
-            `[DRY RUN] Would send reminder to ${group.contactEmail} for ${group.activity.name}`
+            `[DRY RUN] Would send reminder to ${redactEmail(group.contactEmail)} for ${group.activity.name}`
           );
         } else {
           // Send the email

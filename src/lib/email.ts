@@ -3,6 +3,7 @@
  */
 
 import { formatEnjoyingClassHope } from './emailCopy';
+import { scrubForLog } from './redact';
 
 interface RegistrationItem {
   studentName: string;
@@ -418,7 +419,7 @@ export async function sendPaymentConfirmationEmail(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Brevo API error:', errorData);
+      console.error('Brevo API error:', scrubForLog(errorData));
       return {
         success: false,
         error: errorData.message || 'Failed to send email',
@@ -674,7 +675,7 @@ export async function sendClassReminderEmail(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Brevo API error:', errorData);
+      console.error('Brevo API error:', scrubForLog(errorData));
       return {
         success: false,
         error: errorData.message || 'Failed to send reminder email',
@@ -962,7 +963,7 @@ export async function sendRosterEmail(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Brevo API error:', errorData);
+      console.error('Brevo API error:', scrubForLog(errorData));
       return {
         success: false,
         error: errorData.message || 'Failed to send roster email',
@@ -1224,7 +1225,7 @@ export async function sendPreregistrationInviteEmail(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Brevo API error:', errorData);
+      console.error('Brevo API error:', scrubForLog(errorData));
       return {
         success: false,
         error: errorData.message || 'Failed to send preregistration email',
