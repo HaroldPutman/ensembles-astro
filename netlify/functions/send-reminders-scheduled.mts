@@ -40,6 +40,21 @@ export default async () => {
   if (!response.ok) {
     throw new Error(`send-reminders failed with status ${response.status}`);
   }
+
+  // The endpoint returns HTTP 200 with `success: false` when some emails fail.
+  // Empty batches return `success: true`, so they are not treated as failures.
+  let result: { success?: boolean; error?: string; emailsFailed?: number };
+  try {
+    result = JSON.parse(body);
+  } catch {
+    throw new Error('send-reminders returned a non-JSON response');
+  }
+
+  if (result.success !== true) {
+    throw new Error(
+      `send-reminders reported failure: ${result.error ?? `${result.emailsFailed ?? 'unknown'} email(s) failed`}`
+    );
+  }
 };
 
 export const config: Config = {
