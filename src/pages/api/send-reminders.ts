@@ -250,6 +250,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         activityName: string;
         participants: string[];
         success: boolean;
+        skipped: boolean;
         error?: string;
       }[] = [];
 
@@ -268,15 +269,35 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
           hour12: true,
         });
 
+        // Re-check cancellations right before sending. The initial SELECT can
+        // be stale by the time this group is reached (earlier groups are sent
+        // sequentially), and an accepted email cannot be recalled.
+        const stillActive = await client.query<{ id: number }>(
+          `SELECT id FROM registration
+           WHERE id = ANY($1) AND cancelled_at IS NULL`,
+          [group.participants.map(p => p.registrationId)]
+        );
+        const activeIds = new Set(stillActive.rows.map(r => r.id));
+        const activeParticipants = group.participants.filter(p =>
+          activeIds.has(p.registrationId)
+        );
+
         const emailResult = {
           contactEmail: group.contactEmail,
           activityName: group.activity.name,
-          participants: group.participants.map(p => p.studentName),
+          participants: activeParticipants.map(p => p.studentName),
           success: false,
+          skipped: false,
           error: undefined as string | undefined,
         };
 
-        if (dryRun) {
+        if (activeParticipants.length === 0) {
+          emailResult.success = true;
+          emailResult.skipped = true;
+          console.log(
+            `Skipping reminder to ${redactEmail(group.contactEmail)} for ${group.activity.name}: all registrations cancelled`
+          );
+        } else if (dryRun) {
           emailResult.success = true;
           console.log(
             `[DRY RUN] Would send reminder to ${redactEmail(group.contactEmail)} for ${group.activity.name}`
@@ -291,7 +312,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
             startDate: formattedDate,
             startTime: formattedTime,
             location: group.activity.location,
-            participants: group.participants.map(p => ({
+            participants: activeParticipants.map(p => ({
               studentName: p.studentName,
             })),
           });
@@ -300,12 +321,14 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
           emailResult.error = sendResult.error;
 
           if (sendResult.success) {
-            // Update reminded_at for all registrations in this group
-            const registrationIds = group.participants.map(
+            // Update reminded_at for the registrations in this group that
+            // were reminded; never stamp a registration cancelled mid-batch.
+            const registrationIds = activeParticipants.map(
               p => p.registrationId
             );
             await client.query(
-              `UPDATE registration SET reminded_at = NOW() WHERE id = ANY($1)`,
+              `UPDATE registration SET reminded_at = NOW()
+               WHERE id = ANY($1) AND cancelled_at IS NULL`,
               [registrationIds]
             );
             console.log(
@@ -317,7 +340,8 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         results.push(emailResult);
       }
 
-      const successCount = results.filter(r => r.success).length;
+      const successCount = results.filter(r => r.success && !r.skipped).length;
+      const skippedCount = results.filter(r => r.skipped).length;
       const failCount = results.filter(r => !r.success).length;
 
       return new Response(
@@ -325,9 +349,10 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
           success: failCount === 0,
           message: dryRun
             ? `[DRY RUN] Would send ${successCount} reminder emails`
-            : `Sent ${successCount} reminder emails${failCount > 0 ? `, ${failCount} failed` : ''}`,
+            : `Sent ${successCount} reminder emails${failCount > 0 ? `, ${failCount} failed` : ''}${skippedCount > 0 ? `, ${skippedCount} skipped (cancelled)` : ''}`,
           emailsSent: successCount,
           emailsFailed: failCount,
+          emailsSkipped: skippedCount,
           details: results,
         }),
         {
