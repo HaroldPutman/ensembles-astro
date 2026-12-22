@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
+    "@netlify/functions": "^7.1.1",
     "@playwright/test": "^1.62.1",
     "@types/jest": "^30.0.0",
     "@types/pg": "^8.15.4",
