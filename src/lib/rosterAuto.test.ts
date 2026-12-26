@@ -33,6 +33,13 @@ describe('rosterAuto', () => {
       '2026-12-25T20:00:00'
     );
     expect(easternStandardDateTime(fridayEvening).dayOfWeek).toBe(5);
+
+    // 2026-07-03 01:00 UTC is 21:00 Eastern Daylight (UTC−4). Fixed UTC−5 stays at 20:00.
+    const summerEvening = Temporal.Instant.from('2026-07-03T01:00:00Z');
+    expect(easternStandardDateTime(summerEvening).toString()).toBe(
+      '2026-07-02T20:00:00'
+    );
+    expect(summerEvening.toZonedDateTimeISO('America/New_York').hour).toBe(21);
   });
 
   it('sends every upcoming activity on Friday evening', () => {
