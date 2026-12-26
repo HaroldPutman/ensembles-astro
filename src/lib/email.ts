@@ -730,6 +730,11 @@ interface RosterEmailData {
   classes: ClassRosterData[];
 }
 
+const ROSTER_CC_ADDRESSES = [
+  'director@charlestownensembles.com',
+  'admin@charlestownensembles.com',
+];
+
 /**
  * Generates HTML for the roster email
  */
@@ -934,6 +939,11 @@ export async function sendRosterEmail(
       ? `Class Roster: ${data.classes[0].activityName}`
       : `Class Rosters (${data.classes.length} classes)`;
 
+  const recipientEmail = data.recipientEmail.trim().toLowerCase();
+  const cc = ROSTER_CC_ADDRESSES.filter(
+    email => email.toLowerCase() !== recipientEmail
+  ).map(email => ({ email }));
+
   const emailPayload = {
     sender: {
       name: 'Ensembles',
@@ -945,6 +955,7 @@ export async function sendRosterEmail(
         name: data.recipientName,
       },
     ],
+    ...(cc.length > 0 && { cc }),
     subject: subject,
     htmlContent: generateRosterEmailHtml(data),
     textContent: generateRosterEmailText(data),

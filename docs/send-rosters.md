@@ -2,7 +2,7 @@
 
 `GET /api/send-rosters` emails class rosters to instructors.
 
-Each instructor receives one email covering every matching class or camp they teach. The email lists paid, non-cancelled students (name, age as of the first session, and any registration answer or note). A class with no paid students is still included, with an empty student list.
+Each instructor receives one email covering every matching class or camp they teach. Every roster email is also copied to director@charlestownensembles.com and admin@charlestownensembles.com. The email lists paid, non-cancelled students (name, age as of the first session, and any registration answer or note). A class with no paid students is still included, with an empty student list.
 
 The route only considers activities whose `kind` is `class` or `camp`, that are not cancelled, and whose **first session is still in the future** (`America/Louisville`). A series that has already started is skipped, even if later meetings remain. Activities whose first session cannot be calculated are skipped.
 
