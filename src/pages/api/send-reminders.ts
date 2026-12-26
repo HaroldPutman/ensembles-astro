@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- operational logs for reminder sends */
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
 import { getCollection } from 'astro:content';
@@ -90,7 +91,6 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
 
   const dryRun = url.searchParams.has('dry-run');
 
-  // eslint-disable-next-line no-console
   console.log(
     `Send reminders API called (dry-run: ${dryRun}, auth: ${hasValidSession ? 'session' : 'api-key'})`
   );
@@ -225,18 +225,20 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         const activity = upcomingActivities.find(a => a.id === row.activity);
         if (!activity) continue;
 
-        if (!reminderGroups.has(key)) {
-          reminderGroups.set(key, {
+        let group = reminderGroups.get(key);
+        if (!group) {
+          group = {
             activity,
             contactId: row.contact_id,
             contactName:
               `${row.contact_firstname} ${row.contact_lastname || ''}`.trim(),
             contactEmail: row.contact_email,
             participants: [],
-          });
+          };
+          reminderGroups.set(key, group);
         }
 
-        reminderGroups.get(key)!.participants.push({
+        group.participants.push({
           studentName: `${row.student_firstname} ${row.student_lastname}`,
           registrationId: row.id,
         });
