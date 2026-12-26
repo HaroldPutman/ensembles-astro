@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- operational logs for roster sends */
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
 import { getCollection } from 'astro:content';
@@ -5,6 +6,10 @@ import { getPool } from '../../lib/db';
 import { sendRosterEmail, type ClassRosterData } from '../../lib/email';
 import { isActivityCancelled } from '../../lib/activityStatus';
 import { getFirstDate } from '../../lib/datelib';
+import {
+  easternStandardDateTime,
+  selectAutoRosterActivities,
+} from '../../lib/rosterAuto';
 import { Temporal } from '@js-temporal/polyfill';
 import privateInstructorData from '../../../collections/instructors-private.json';
 
@@ -54,17 +59,6 @@ function calculateAge(dob: Date, referenceDate: Date): number {
   return Math.floor(ageInYears);
 }
 
-// Day of week codes mapped to Temporal dayOfWeek values (1=Monday, 7=Sunday)
-const DAY_CODE_MAP: Record<string, number> = {
-  MO: 1,
-  TU: 2,
-  WE: 3,
-  TH: 4,
-  FR: 5,
-  SA: 6,
-  SU: 7,
-};
-
 /**
  * GET /api/send-rosters
  *
@@ -78,7 +72,8 @@ const DAY_CODE_MAP: Record<string, number> = {
  * Query params:
  *   - instructor: Instructor ID - sends rosters for all classes they teach
  *   - class: Activity ID - sends roster for that class to all its instructors
- *   - day: Day of week (SU, MO, TU, WE, TH, FR, SA) - only send for classes on that day
+ *   - auto: If present, send Friday's full set plus recent changes and
+ *     classes that start tomorrow. See docs/send-rosters.md.
  *   - (none): Sends rosters to all instructors teaching current classes
  *   - dry-run: If present, don't send emails, just return what would be sent
  */
@@ -114,28 +109,12 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
   }
 
   const dryRun = url.searchParams.has('dry-run');
+  const auto = url.searchParams.has('auto');
   const instructorParam = url.searchParams.get('instructor');
   const classParam = url.searchParams.get('class');
-  const dayParam = url.searchParams.get('day')?.toUpperCase();
-
-  // Validate day parameter if provided
-  if (dayParam && !DAY_CODE_MAP[dayParam]) {
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: `Invalid day parameter: ${dayParam}. Use SU, MO, TU, WE, TH, FR, or SA.`,
-      }),
-      {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
-  }
-
-  const filterDayOfWeek = dayParam ? DAY_CODE_MAP[dayParam] : null;
 
   console.log(
-    `Send rosters API called (dry-run: ${dryRun}, instructor: ${instructorParam || 'all'}, class: ${classParam || 'all'}, day: ${dayParam || 'all'}, auth: ${hasValidSession ? 'session' : 'api-key'})`
+    `Send rosters API called (dry-run: ${dryRun}, auto: ${auto}, instructor: ${instructorParam || 'all'}, class: ${classParam || 'all'}, auth: ${hasValidSession ? 'session' : 'api-key'})`
   );
 
   try {
@@ -193,10 +172,6 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         // Only include upcoming classes (first date in future)
         if (Temporal.ZonedDateTime.compare(firstDate, now) <= 0) continue;
 
-        // Filter by day of week if specified
-        if (filterDayOfWeek && firstDate.dayOfWeek !== filterDayOfWeek)
-          continue;
-
         classActivities.push({
           id: activity.id,
           name: activity.data.name,
@@ -229,17 +204,73 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
       );
     }
 
-    const activityIds = classActivities.map(a => a.id);
     console.log(
       `Found ${classActivities.length} upcoming classes:`,
-      activityIds
+      classActivities.map(activity => activity.id)
     );
 
     // Query registrations for these classes
     const pool = getPool();
     const client = await pool.connect();
 
+    let activitiesToSend = classActivities;
+    let autoSummary:
+      | {
+          friday: boolean;
+          eastern: string;
+          recentChanges: number;
+          startsTomorrow: number;
+          selected: number;
+        }
+      | undefined;
+
     try {
+      if (auto) {
+        const recentResult = await client.query<{ activity: string }>(
+          `SELECT DISTINCT r.activity
+           FROM registration r
+           JOIN payment p ON p.id = r.payment_id
+           WHERE r.activity = ANY($1)
+             AND (
+               p.created_at >= NOW() - INTERVAL '24 hours'
+               OR r.cancelled_at >= NOW() - INTERVAL '24 hours'
+             )`,
+          [classActivities.map(activity => activity.id)]
+        );
+        const selection = selectAutoRosterActivities(
+          classActivities,
+          new Set(recentResult.rows.map(row => row.activity)),
+          easternStandardDateTime(Temporal.Now.instant())
+        );
+        activitiesToSend = selection.activities;
+        autoSummary = {
+          friday: selection.friday,
+          eastern: selection.eastern,
+          recentChanges: selection.recentChanges,
+          startsTomorrow: selection.startsTomorrow,
+          selected: selection.activities.length,
+        };
+        console.log(
+          `Auto roster selection (eastern: ${selection.eastern}, friday: ${selection.friday}, recent: ${selection.recentChanges}, tomorrow: ${selection.startsTomorrow}, selected: ${selection.activities.length})`
+        );
+
+        if (activitiesToSend.length === 0) {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              message: 'No classes matched auto roster rules',
+              emailsSent: 0,
+              auto: autoSummary,
+            }),
+            {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }
+          );
+        }
+      }
+
+      const activityIds = activitiesToSend.map(activity => activity.id);
       const result = await client.query<RegistrationRow>(
         `SELECT 
           r.id,
@@ -263,10 +294,12 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
       // Group registrations by activity
       const registrationsByActivity = new Map<string, RegistrationRow[]>();
       for (const row of result.rows) {
-        if (!registrationsByActivity.has(row.activity)) {
-          registrationsByActivity.set(row.activity, []);
+        let registrations = registrationsByActivity.get(row.activity);
+        if (!registrations) {
+          registrations = [];
+          registrationsByActivity.set(row.activity, registrations);
         }
-        registrationsByActivity.get(row.activity)!.push(row);
+        registrations.push(row);
       }
 
       // Build rosters grouped by instructor
@@ -278,7 +311,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
         }
       >();
 
-      for (const activity of classActivities) {
+      for (const activity of activitiesToSend) {
         const regs = registrationsByActivity.get(activity.id) || [];
 
         const formattedWeekday = activity.firstDate.toLocaleString('en-US', {
@@ -328,13 +361,15 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
             continue;
           }
 
-          if (!rostersByInstructor.has(instructorId)) {
-            rostersByInstructor.set(instructorId, {
+          let roster = rostersByInstructor.get(instructorId);
+          if (!roster) {
+            roster = {
               instructor,
               classes: [],
-            });
+            };
+            rostersByInstructor.set(instructorId, roster);
           }
-          rostersByInstructor.get(instructorId)!.classes.push({
+          roster.classes.push({
             ...classRoster,
             recipientEmail: instructor.email,
             recipientName: instructor.name,
@@ -348,6 +383,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
             success: true,
             message: 'No instructors found with enrolled classes',
             emailsSent: 0,
+            ...(autoSummary && { auto: autoSummary }),
           }),
           {
             status: 200,
@@ -423,6 +459,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
           emailsSent: successCount,
           emailsFailed: failCount,
           details: results,
+          ...(autoSummary && { auto: autoSummary }),
         }),
         {
           status: 200,
