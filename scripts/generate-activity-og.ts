@@ -84,7 +84,7 @@ async function readSharedGeneratorStamp(): Promise<Buffer> {
     await readFile(
       join(
         REPO_ROOT,
-        'node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff'
+        'node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2'
       )
     ),
   ];

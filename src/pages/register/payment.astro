@@ -27,11 +27,15 @@ import Layout from '../../layouts/Layout.astro';
           </div>
           <div id="discount-line" class="discount-line" style="display: none;">
             <span id="discount-label">Discount:</span>
-            <span id="discount-amount" class="discount-amount">-$0.00</span>
+            <span id="discount-amount" class="discount-amount">
+              -$0.00
+            </span>
           </div>
           <div class="total-line">
             <span>Total Cost:</span>
-            <span id="total-cost" class="total-amount">$0.00</span>
+            <span id="total-cost" class="total-amount">
+              $0.00
+            </span>
           </div>
         </div>
       </div>
@@ -60,8 +64,7 @@ import Layout from '../../layouts/Layout.astro';
             id="voucher-message"
             class="voucher-message"
             style="display: none;"
-          >
-          </p>
+          ></p>
         </div>
 
         <h2>Payment Information</h2>
@@ -104,8 +107,11 @@ import Layout from '../../layouts/Layout.astro';
       </div>
     </div>
 
-    <div id="warning-message" class="warning-message" style="display: none;">
-    </div>
+    <div
+      id="warning-message"
+      class="warning-message"
+      style="display: none;"
+    ></div>
     <div id="error-message" class="error-message" style="display: none;"></div>
   </section>
 </Layout>

@@ -67,7 +67,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
     timingSafeEqual(authHeader.slice(7), expectedApiKey);
 
   // Check for Clerk session authentication (for browser-based calls)
-  let hasValidSession = false;
+  let hasValidSession: boolean;
   try {
     const auth = locals.auth?.();
     hasValidSession = !!auth?.userId;

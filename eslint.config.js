@@ -17,6 +17,7 @@ export default [
         ecmaVersion: 'latest',
         sourceType: 'module',
         project: './tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
       },
       globals: {
         ...globals.node,
@@ -79,6 +80,7 @@ export default [
       'node_modules/',
       'dist/',
       '.astro/',
+      '.netlify/',
       '*.min.js',
       '*.min.css',
       'package-lock.json',

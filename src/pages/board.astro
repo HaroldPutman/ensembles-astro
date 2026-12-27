@@ -32,17 +32,15 @@ const renderedBoard = await Promise.all(
     <h1>Board of Directors</h1>
 
     <div class="board-members">
-      {
-        renderedBoard.map(member => (
-          <StaffBio
-            name={member.data.name}
-            position={member.data.position}
-            image={member.data.image}
-          >
-            <member.Content />
-          </StaffBio>
-        ))
-      }
+      {renderedBoard.map(member => (
+        <StaffBio
+          name={member.data.name}
+          position={member.data.position}
+          image={member.data.image}
+        >
+          <member.Content />
+        </StaffBio>
+      ))}
     </div>
   </section>
 </Layout>

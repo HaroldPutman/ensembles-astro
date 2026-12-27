@@ -57,52 +57,48 @@ function isNavLink(item: NavItem): item is NavLink {
       </label>
 
       <ul class="nav-menu">
-        {
-          menuItems.map(item => {
-            if (isNavLink(item)) {
-              return (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={
-                      currentPath === item.href ? 'page' : undefined
-                    }
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            }
-
+        {menuItems.map(item => {
+          if (isNavLink(item)) {
             return (
-              <li class="nav-dropdown">
-                <button
-                  type="button"
-                  class="nav-dropdown-trigger"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  aria-current={isAboutSection ? 'page' : undefined}
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={currentPath === item.href ? 'page' : undefined}
                 >
                   {item.label}
-                </button>
-                <ul class="nav-submenu">
-                  {item.children.map(child => (
-                    <li>
-                      <a
-                        href={child.href}
-                        aria-current={
-                          currentPath === child.href ? 'page' : undefined
-                        }
-                      >
-                        {child.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                </a>
               </li>
             );
-          })
-        }
+          }
+
+          return (
+            <li class="nav-dropdown">
+              <button
+                type="button"
+                class="nav-dropdown-trigger"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-current={isAboutSection ? 'page' : undefined}
+              >
+                {item.label}
+              </button>
+              <ul class="nav-submenu">
+                {item.children.map(child => (
+                  <li>
+                    <a
+                      href={child.href}
+                      aria-current={
+                        currentPath === child.href ? 'page' : undefined
+                      }
+                    >
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   </div>

@@ -77,56 +77,54 @@ for (const group of groups) {
       same class (matched by id, e.g. piano1b).
     </p>
 
-    {
-      loadError ? (
-        <p class="error-banner" role="alert">
-          {loadError}
+    {loadError ? (
+      <p class="error-banner" role="alert">
+        {loadError}
+      </p>
+    ) : groups.length === 0 ? (
+      <p class="empty">
+        No invites to send. Either there is no in-session class with a future
+        session of the same id, or those families have already been invited or
+        registered.
+      </p>
+    ) : (
+      <>
+        <p class="summary">
+          {groups.length} email{groups.length === 1 ? '' : 's'} across{' '}
+          {byUpcoming.size} upcoming class{byUpcoming.size === 1 ? '' : 'es'}
         </p>
-      ) : groups.length === 0 ? (
-        <p class="empty">
-          No invites to send. Either there is no in-session class with a future
-          session of the same id, or those families have already been invited or
-          registered.
-        </p>
-      ) : (
-        <>
-          <p class="summary">
-            {groups.length} email{groups.length === 1 ? '' : 's'} across{' '}
-            {byUpcoming.size} upcoming class{byUpcoming.size === 1 ? '' : 'es'}
-          </p>
-          <button type="button" class="send-btn" id="send-invites">
-            Send {groups.length} invite{groups.length === 1 ? '' : 's'}
-          </button>
-          <p class="send-status" id="send-status" hidden />
-          {[...byUpcoming.entries()].map(([activityId, info]) => (
-            <article class="class-block">
-              <h2>
-                <a href={`/activities/${activityId}`}>{info.name}</a>
-              </h2>
-              <p class="meta">
-                {info.startLabel}
-                <span aria-hidden="true"> · </span>
-                <a href={info.url}>preregister link</a>
-              </p>
-              <ul>
-                {info.invites.map(invite => (
-                  <li>
-                    <strong>{invite.contactName}</strong>
-                    {' <'}
-                    {invite.contactEmail}
-                    {'>'} —{' '}
-                    {invite.participants.map(p => p.studentName).join(', ')}
-                    {invite.currentActivityName !== invite.upcomingActivityName
-                      ? ` (from ${invite.currentActivityName})`
-                      : ''}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </>
-      )
-    }
+        <button type="button" class="send-btn" id="send-invites">
+          Send {groups.length} invite{groups.length === 1 ? '' : 's'}
+        </button>
+        <p class="send-status" id="send-status" hidden />
+        {[...byUpcoming.entries()].map(([activityId, info]) => (
+          <article class="class-block">
+            <h2>
+              <a href={`/activities/${activityId}`}>{info.name}</a>
+            </h2>
+            <p class="meta">
+              {info.startLabel}
+              <span aria-hidden="true"> · </span>
+              <a href={info.url}>preregister link</a>
+            </p>
+            <ul>
+              {info.invites.map(invite => (
+                <li>
+                  <strong>{invite.contactName}</strong>
+                  {' <'}
+                  {invite.contactEmail}
+                  {'>'} —{' '}
+                  {invite.participants.map(p => p.studentName).join(', ')}
+                  {invite.currentActivityName !== invite.upcomingActivityName
+                    ? ` (from ${invite.currentActivityName})`
+                    : ''}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </>
+    )}
   </section>
 </Layout>
 

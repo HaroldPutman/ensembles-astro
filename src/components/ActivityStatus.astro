@@ -83,56 +83,54 @@ const isLow =
 ---
 
 <>
-  {
-    hasStarted ? (
-      <div class="activity-status-message">
-        This {kind} has already started and is no longer open for registration.
+  {hasStarted ? (
+    <div class="activity-status-message">
+      This {kind} has already started and is no longer open for registration.
+    </div>
+  ) : registrationClosed ? (
+    <div class="activity-status-message">Registration closed</div>
+  ) : error ? (
+    <>
+      <div class="error-message">
+        Sorry, we couldn't check the status of this {kind}
       </div>
-    ) : registrationClosed ? (
-      <div class="activity-status-message">Registration closed</div>
-    ) : error ? (
-      <>
-        <div class="error-message">
-          Sorry, we couldn't check the status of this {kind}
-        </div>
-        <slot />
-      </>
-    ) : (
-      <>
-        {isLow && !registrationNotYetOpen && (
-          <p class="spots-low-message">
-            <Icon name="mdi:alert" width="20" height="20" /> Only{' '}
-            {spotsRemaining} spot{spotsRemaining === 1 ? '' : 's'} left!
-          </p>
-        )}
+      <slot />
+    </>
+  ) : (
+    <>
+      {isLow && !registrationNotYetOpen && (
+        <p class="spots-low-message">
+          <Icon name="mdi:alert" width="20" height="20" /> Only {spotsRemaining}{' '}
+          spot{spotsRemaining === 1 ? '' : 's'} left!
+        </p>
+      )}
 
-        {isFull ? (
-          <div class="activity-full-message">Sorry, this {kind} is full</div>
-        ) : registrationNotYetOpen ? (
-          <div
-            class="registration-opens-gate"
-            data-kind={kind}
-            data-opens-label={opensLabel}
-            data-prereg-key={PREREGISTRATION_STORAGE_KEY}
-          >
-            <div class="activity-status-message registration-opens-message">
-              Registration opens {opensLabel}
-            </div>
-            <a
-              href={registerHref}
-              class="btn btn-primary oswald-cta preregister-btn"
-              hidden
-            >
-              Pre-register Now
-              <Icon name="mdi:arrow-right" width="20" height="20" />
-            </a>
+      {isFull ? (
+        <div class="activity-full-message">Sorry, this {kind} is full</div>
+      ) : registrationNotYetOpen ? (
+        <div
+          class="registration-opens-gate"
+          data-kind={kind}
+          data-opens-label={opensLabel}
+          data-prereg-key={PREREGISTRATION_STORAGE_KEY}
+        >
+          <div class="activity-status-message registration-opens-message">
+            Registration opens {opensLabel}
           </div>
-        ) : (
-          <slot />
-        )}
-      </>
-    )
-  }
+          <a
+            href={registerHref}
+            class="btn btn-primary oswald-cta preregister-btn"
+            hidden
+          >
+            Pre-register Now
+            <Icon name="mdi:arrow-right" width="20" height="20" />
+          </a>
+        </div>
+      ) : (
+        <slot />
+      )}
+    </>
+  )}
 </>
 
 <script>

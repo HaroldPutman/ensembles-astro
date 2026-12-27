@@ -15,7 +15,7 @@ export const prerender = false;
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   // Check for authenticated session
-  let hasValidSession = false;
+  let hasValidSession: boolean;
   try {
     const auth = locals.auth?.();
     hasValidSession = !!auth?.userId;

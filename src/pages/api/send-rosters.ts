@@ -87,7 +87,7 @@ export const GET: APIRoute = async ({ url, locals, request }) => {
     authHeader?.startsWith('Bearer ') &&
     timingSafeEqual(authHeader.slice(7), expectedApiKey);
 
-  let hasValidSession = false;
+  let hasValidSession: boolean;
   try {
     const auth = locals.auth?.();
     hasValidSession = !!auth?.userId;
