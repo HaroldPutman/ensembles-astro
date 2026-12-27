@@ -54,7 +54,9 @@ const externalRegistrationUrl =
 
 <Layout title={`Ensembles - Register for ${activity.data.name}`}>
   <section class="registration-section">
-    <h1><span id="activityName">{activity.data.name}</span></h1>
+    <h1>
+      <span id="activityName">{activity.data.name}</span>
+    </h1>
     <div class="activity-datetime">
       <ActivityDateTime
         startDate={activity.data.startDate}
@@ -64,159 +66,142 @@ const externalRegistrationUrl =
         additionalDates={activity.data.additionalDates}
       />
     </div>
-    {
-      registrationClosed && !activityIsCancelled && (
-        <p class="registration-closed-notice" role="status">
-          Registration for this activity has closed.
-        </p>
-      )
-    }
-    {
-      !registrationClosed && registrationNotYetOpen && !activityIsCancelled && (
-        <p
-          class="registration-opens-notice"
-          id="registration-opens-notice"
-          role="status"
-          data-allows-preregistration={
-            allowsClassPreregistration ? 'true' : 'false'
-          }
-        >
-          Registration opens{' '}
-          <span id="registration-opens-label">
-            {registrationOpensLabel || 'soon'}
+    {registrationClosed && !activityIsCancelled && (
+      <p class="registration-closed-notice" role="status">
+        Registration for this activity has closed.
+      </p>
+    )}
+    {!registrationClosed && registrationNotYetOpen && !activityIsCancelled && (
+      <p
+        class="registration-opens-notice"
+        id="registration-opens-notice"
+        role="status"
+        data-allows-preregistration={
+          allowsClassPreregistration ? 'true' : 'false'
+        }
+      >
+        Registration opens{' '}
+        <span id="registration-opens-label">
+          {registrationOpensLabel || 'soon'}
+        </span>
+        .
+        {allowsClassPreregistration && (
+          <span class="preregistration-hint" hidden>
+            {' '}
+            Pre-registration is open for students currently enrolled in this
+            class.
           </span>
-          .
-          {allowsClassPreregistration && (
-            <span class="preregistration-hint" hidden>
-              {' '}
-              Pre-registration is open for students currently enrolled in this
-              class.
-            </span>
-          )}
+        )}
+      </p>
+    )}
+    {activityIsCancelled && (
+      <p class="cancelled-notice" role="status">
+        Registration is closed because this class has been cancelled.
+      </p>
+    )}
+    {!activityIsCancelled &&
+      !registrationClosed &&
+      onSiteRegistration &&
+      !isFree &&
+      activity.data.cost && (
+        <p id="registration-cost-notice">
+          The cost of the class is{' '}
+          {activity.data.cost.toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'USD',
+          })}
         </p>
-      )
-    }
-    {
-      activityIsCancelled && (
-        <p class="cancelled-notice" role="status">
-          Registration is closed because this class has been cancelled.
-        </p>
-      )
-    }
-    {
-      !activityIsCancelled &&
-        !registrationClosed &&
-        onSiteRegistration &&
-        !isFree &&
-        activity.data.cost && (
-          <p id="registration-cost-notice">
-            The cost of the class is{' '}
-            {activity.data.cost.toLocaleString('en-US', {
-              style: 'currency',
-              currency: 'USD',
-            })}
+      )}
+    {!activityIsCancelled && registration === false && (
+      <p class="no-registration-notice" role="status">
+        This activity does not offer registration through Ensembles.
+      </p>
+    )}
+    {!activityIsCancelled &&
+      !registrationClosed &&
+      !registrationNotYetOpen &&
+      externalRegistrationUrl && (
+        <>
+          <p class="external-registration-intro">
+            Registration for this activity is handled on another website.
           </p>
-        )
-    }
-    {
-      !activityIsCancelled && registration === false && (
-        <p class="no-registration-notice" role="status">
-          This activity does not offer registration through Ensembles.
-        </p>
-      )
-    }
-    {
-      !activityIsCancelled &&
-        !registrationClosed &&
-        !registrationNotYetOpen &&
-        externalRegistrationUrl && (
-          <>
-            <p class="external-registration-intro">
-              Registration for this activity is handled on another website.
-            </p>
-            <a
-              href={externalRegistrationUrl}
-              class="submit-button oswald-cta external-register-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Continue to registration
-            </a>
-          </>
-        )
-    }
-    {
-      !activityIsCancelled && !registrationClosed && onSiteRegistration && (
-        <form
-          id="registration-form"
-          class="registration-form"
-          data-activity-start={dtstart}
-          data-activity-age-min={activity.data.ageMin}
-          data-activity-age-max={activity.data.ageMax}
-          data-registration-not-yet-open={
-            registrationNotYetOpen ? 'true' : 'false'
-          }
-          data-allows-preregistration={
-            allowsClassPreregistration ? 'true' : 'false'
-          }
-          hidden={registrationNotYetOpen}
-        >
+          <a
+            href={externalRegistrationUrl}
+            class="submit-button oswald-cta external-register-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Continue to registration
+          </a>
+        </>
+      )}
+    {!activityIsCancelled && !registrationClosed && onSiteRegistration && (
+      <form
+        id="registration-form"
+        class="registration-form"
+        data-activity-start={dtstart}
+        data-activity-age-min={activity.data.ageMin}
+        data-activity-age-max={activity.data.ageMax}
+        data-registration-not-yet-open={
+          registrationNotYetOpen ? 'true' : 'false'
+        }
+        data-allows-preregistration={
+          allowsClassPreregistration ? 'true' : 'false'
+        }
+        hidden={registrationNotYetOpen}
+      >
+        <input
+          type="hidden"
+          id="activityId"
+          name="activityId"
+          value={activityId}
+        />
+
+        <div class="form-group">
+          <label for="birthdate">{possessiveParticipant} Birth Date</label>
           <input
-            type="hidden"
-            id="activityId"
-            name="activityId"
-            value={activityId}
+            type="text"
+            id="birthdate"
+            name="birthdate"
+            required
+            class="form-input"
           />
+        </div>
 
-          <div class="form-group">
-            <label for="birthdate">{possessiveParticipant} Birth Date</label>
-            <input
-              type="text"
-              id="birthdate"
-              name="birthdate"
-              required
-              class="form-input"
-            />
-          </div>
+        <div class="form-group">
+          <label for="firstName">{possessiveParticipant} First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            required
+            class="form-input"
+          />
+        </div>
 
-          <div class="form-group">
-            <label for="firstName">{possessiveParticipant} First Name</label>
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              required
-              class="form-input"
-            />
-          </div>
+        <div class="form-group">
+          <label for="lastName">{possessiveParticipant} Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            required
+            class="form-input"
+          />
+        </div>
 
-          <div class="form-group">
-            <label for="lastName">{possessiveParticipant} Last Name</label>
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              required
-              class="form-input"
-            />
-          </div>
+        <button type="submit" class="submit-button oswald-cta">
+          Next: Contact Information
+        </button>
 
-          <button type="submit" class="submit-button oswald-cta">
-            Next: Contact Information
-          </button>
-
-          <div id="form-message" class="form-message" />
-        </form>
-      )
-    }
-    {
-      (activityIsCancelled ||
-        (!activityIsCancelled && !onSiteRegistration)) && (
-        <p class="back-to-activities">
-          <a href="/activities">Browse other activities</a>
-        </p>
-      )
-    }
+        <div id="form-message" class="form-message" />
+      </form>
+    )}
+    {(activityIsCancelled || (!activityIsCancelled && !onSiteRegistration)) && (
+      <p class="back-to-activities">
+        <a href="/activities">Browse other activities</a>
+      </p>
+    )}
   </section>
 </Layout>
 

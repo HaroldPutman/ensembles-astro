@@ -22,56 +22,52 @@ const isCheck = paymentMethod === 'check';
       </div>
 
       <h1>
-        {
-          isFree
-            ? 'Registration Complete!'
-            : isCheck
-              ? 'Registration Submitted!'
-              : 'Payment Successful!'
-        }
+        {isFree
+          ? 'Registration Complete!'
+          : isCheck
+            ? 'Registration Submitted!'
+            : 'Payment Successful!'}
       </h1>
       <p class="success-message">
-        {
-          isFree
-            ? 'Thank you for your registration. Your enrollment has been confirmed!'
-            : isCheck
-              ? 'Thank you for your registration. Your enrollment will be completed when we receive your check payment.'
-              : 'Thank you for your registration. Your payment has been processed successfully.'
-        }
+        {isFree
+          ? 'Thank you for your registration. Your enrollment has been confirmed!'
+          : isCheck
+            ? 'Thank you for your registration. Your enrollment will be completed when we receive your check payment.'
+            : 'Thank you for your registration. Your payment has been processed successfully.'}
       </p>
 
       <div id="confirmation-code-container" class="confirmation-code">
-        <p>Confirmation code: <span class="confirmation-value"></span></p>
+        <p>
+          Confirmation code: <span class="confirmation-value"></span>
+        </p>
       </div>
 
-      {
-        isCheck && (
-          <div class="check-payment-info">
-            <h3>Payment Instructions</h3>
-            <p>
-              Please mail a check for{' '}
-              <strong class="check-amount">
-                the amount shown in your confirmation email
-              </strong>{' '}
-              to:
-            </p>
-            <address>
-              <>
-                <strong>Ensembles, Inc.</strong>
-                <br />
-              </>
-              1120 Monroe St.
+      {isCheck && (
+        <div class="check-payment-info">
+          <h3>Payment Instructions</h3>
+          <p>
+            Please mail a check for{' '}
+            <strong class="check-amount">
+              the amount shown in your confirmation email
+            </strong>{' '}
+            to:
+          </p>
+          <address>
+            <>
+              <strong>Ensembles, Inc.</strong>
               <br />
-              Charlestown, IN
-            </address>
-            <p class="check-note">
-              <strong>Important:</strong> Please include your confirmation code
-              <span class="confirmation-value" /> or participant name on the
-              check memo line.
-            </p>
-          </div>
-        )
-      }
+            </>
+            1120 Monroe St.
+            <br />
+            Charlestown, IN
+          </address>
+          <p class="check-note">
+            <strong>Important:</strong> Please include your confirmation code
+            <span class="confirmation-value" /> or participant name on the check
+            memo line.
+          </p>
+        </div>
+      )}
 
       <div class="next-steps">
         <h2>What's Next?</h2>
@@ -88,10 +84,12 @@ const isCheck = paymentMethod === 'check';
       </div>
 
       <div class="action-buttons">
-        <a href="/activities" class="btn btn-primary oswald-cta"
-          >View More Activities</a
-        >
-        <a href="/" class="btn btn-secondary oswald-cta">Return Home</a>
+        <a href="/activities" class="btn btn-primary oswald-cta">
+          View More Activities
+        </a>
+        <a href="/" class="btn btn-secondary oswald-cta">
+          Return Home
+        </a>
       </div>
     </div>
   </section>
@@ -314,4 +312,3 @@ const isCheck = paymentMethod === 'check';
     }
   }
 </style>
-

@@ -30,9 +30,7 @@ const sortedActivities = activities
 ---
 
 <FullWidthLayout title="Ensembles - Activities">
-  {
-    /* Hidden icon sprite definitions - prevents symbols from being removed with cards */
-  }
+  {/* Hidden icon sprite definitions - prevents symbols from being removed with cards */}
   <div class="icon-sprites" aria-hidden="true">
     <Icon name="mdi:calendar" width="16" height="16" />
     <Icon name="mdi:access-time" width="16" height="16" />
@@ -47,27 +45,25 @@ const sortedActivities = activities
         <span class="summary-count current">--</span>
       </summary>
       <div class="activities-grid current">
-        {
-          sortedActivities.map(activity => (
-            <ActivityCard
-              activityId={activity.id}
-              name={activity.data.name}
-              image={activity.data.image}
-              startDate={activity.data.startDate}
-              startTime={activity.data.startTime}
-              duration={activity.data.duration}
-              repeat={activity.data.repeat}
-              additionalDates={activity.data.additionalDates}
-              ageMin={activity.data.ageMin}
-              ageMax={activity.data.ageMax}
-              cost={activity.data.cost}
-              instructors={activity.data.instructors}
-              sizeMax={activity.data.sizeMax}
-              kind={activity.data.kind}
-              registration={activity.data.registration}
-            />
-          ))
-        }
+        {sortedActivities.map(activity => (
+          <ActivityCard
+            activityId={activity.id}
+            name={activity.data.name}
+            image={activity.data.image}
+            startDate={activity.data.startDate}
+            startTime={activity.data.startTime}
+            duration={activity.data.duration}
+            repeat={activity.data.repeat}
+            additionalDates={activity.data.additionalDates}
+            ageMin={activity.data.ageMin}
+            ageMax={activity.data.ageMax}
+            cost={activity.data.cost}
+            instructors={activity.data.instructors}
+            sizeMax={activity.data.sizeMax}
+            kind={activity.data.kind}
+            registration={activity.data.registration}
+          />
+        ))}
       </div>
     </details>
 
@@ -78,16 +74,18 @@ const sortedActivities = activities
       </summary>
       <div class="activities-grid upcoming">
         <p class="placeholder">
-          Check back soon for upcoming <span class="kind-word">activities</span
-          >, or <a href="/activities" class="show-all-link"
-            >Show all activities</a
-          >.
+          Check back soon for upcoming <span class="kind-word">activities</span>
+          , or{' '}
+          <a href="/activities" class="show-all-link">
+            Show all activities
+          </a>
+          .
         </p>
       </div>
     </details>
-    <a href="/activities" id="show-all-link" class="show-all-link" hidden
-      >Show all activities &rarr;</a
-    >
+    <a href="/activities" id="show-all-link" class="show-all-link" hidden>
+      Show all activities &rarr;
+    </a>
   </section>
 </FullWidthLayout>
 

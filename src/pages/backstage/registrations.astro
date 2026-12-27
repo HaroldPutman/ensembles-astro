@@ -140,7 +140,7 @@ interface RegistrationRow {
   transaction_id: string | null;
 }
 
-let registrations: RegistrationRow[] = [];
+let registrations: RegistrationRow[];
 
 try {
   const result = await client.query<RegistrationRow>(`
@@ -333,302 +333,285 @@ function getCapacityStatus(
       </a>
       <h1>Class Rosters</h1>
       <p class="subtitle">
-        {registrations.length} paid registration{
-          registrations.length !== 1 ? 's' : ''
-        }
-        {
-          hasAnyClassToShow
-            ? ` across ${visibleClassCount} class${visibleClassCount !== 1 ? 'es' : ''}`
-            : ''
-        }
+        {registrations.length} paid registration
+        {registrations.length !== 1 ? 's' : ''}
+        {hasAnyClassToShow
+          ? ` across ${visibleClassCount} class${visibleClassCount !== 1 ? 'es' : ''}`
+          : ''}
       </p>
     </header>
 
-    {
-      !hasAnyClassToShow ? (
-        <div class="empty-state">
-          <Icon name="mdi:clipboard-text-outline" width="64" height="64" />
-          <p>No current or upcoming classes to show</p>
-        </div>
-      ) : (
-        <>
-          {/* Upcoming Classes Section */}
-          {upcomingClasses.length > 0 && (
-            <details class="class-section" open>
-              <summary class="section-header">
-                <Icon name="mdi:calendar-clock" width="24" height="24" />
-                <span>Upcoming Classes</span>
-                <span class="section-count">{upcomingClasses.length}</span>
-              </summary>
-              <div class="section-content">
-                {upcomingClasses.map(([activityId, regs]) => {
-                  const emailData =
-                    emailListsByActivity.get(activityId) ?? emptyEmailEntry();
-                  const activityInfo = activityMap.get(activityId);
-                  const schedule = getScheduleString(activityId);
-                  const capacity = getCapacityStatus(
-                    activityInfo?.sizeMax,
-                    regs.length
-                  );
-                  return (
-                    <div class="class-card">
-                      <div class="class-header">
-                        <div class="class-title">
-                          <a href={`/activities/${activityId}`}>
-                            {activityInfo?.name || activityId}
-                          </a>
-                          {activityInfo?.isCancelled && (
-                            <span class="status-badge cancelled">
-                              Cancelled
+    {!hasAnyClassToShow ? (
+      <div class="empty-state">
+        <Icon name="mdi:clipboard-text-outline" width="64" height="64" />
+        <p>No current or upcoming classes to show</p>
+      </div>
+    ) : (
+      <>
+        {/* Upcoming Classes Section */}
+        {upcomingClasses.length > 0 && (
+          <details class="class-section" open>
+            <summary class="section-header">
+              <Icon name="mdi:calendar-clock" width="24" height="24" />
+              <span>Upcoming Classes</span>
+              <span class="section-count">{upcomingClasses.length}</span>
+            </summary>
+            <div class="section-content">
+              {upcomingClasses.map(([activityId, regs]) => {
+                const emailData =
+                  emailListsByActivity.get(activityId) ?? emptyEmailEntry();
+                const activityInfo = activityMap.get(activityId);
+                const schedule = getScheduleString(activityId);
+                const capacity = getCapacityStatus(
+                  activityInfo?.sizeMax,
+                  regs.length
+                );
+                return (
+                  <div class="class-card">
+                    <div class="class-header">
+                      <div class="class-title">
+                        <a href={`/activities/${activityId}`}>
+                          {activityInfo?.name || activityId}
+                        </a>
+                        {activityInfo?.isCancelled && (
+                          <span class="status-badge cancelled">Cancelled</span>
+                        )}
+                        <span class="student-count">
+                          {regs.length} student{regs.length !== 1 ? 's' : ''}
+                          {activityInfo?.sizeMax !== undefined
+                            ? ` / ${activityInfo.sizeMax}`
+                            : ''}
+                        </span>
+                        {capacity.isFull && (
+                          <span class="status-badge full">Full</span>
+                        )}
+                        {!capacity.isFull &&
+                          capacity.spotsLeft !== null &&
+                          capacity.spotsLeft <= 2 && (
+                            <span class="status-badge low-spots">
+                              {capacity.spotsLeft} spot
+                              {capacity.spotsLeft !== 1 ? 's' : ''} left
                             </span>
                           )}
-                          <span class="student-count">
-                            {regs.length} student{regs.length !== 1 ? 's' : ''}
-                            {activityInfo?.sizeMax !== undefined
-                              ? ` / ${activityInfo.sizeMax}`
-                              : ''}
-                          </span>
-                          {capacity.isFull && (
-                            <span class="status-badge full">Full</span>
-                          )}
-                          {!capacity.isFull &&
-                            capacity.spotsLeft !== null &&
-                            capacity.spotsLeft <= 2 && (
-                              <span class="status-badge low-spots">
-                                {capacity.spotsLeft} spot
-                                {capacity.spotsLeft !== 1 ? 's' : ''} left
-                              </span>
-                            )}
-                        </div>
-                        {schedule && <p class="schedule">{schedule}</p>}
-                        {emailData.count > 0 && (
-                          <button
-                            class="email-list-btn"
-                            data-activity={activityId}
-                            data-activity-name={
-                              activityInfo?.name || activityId
-                            }
-                            data-emails={emailData.list}
-                            title="Show email list"
-                          >
-                            <Icon
-                              name="mdi:email-outline"
-                              width="16"
-                              height="16"
-                            />
-                            Email ({emailData.count})
-                          </button>
-                        )}
                       </div>
-                      {regs.length === 0 ? (
-                        <p class="no-registrations">No Registrations</p>
-                      ) : (
-                        <ul class="student-list">
-                          {regs.map(reg => (
-                            <li
-                              class="student-item"
-                              data-registration-id={reg.registration_id}
-                            >
-                              <div class="student-main">
-                                <span class="student-name">
-                                  <Icon
-                                    name={paymentTypeIconName(
-                                      reg.transaction_id
-                                    )}
-                                    width="16"
-                                    height="16"
-                                    class="payment-type-icon"
-                                    aria-hidden="true"
-                                  />
-                                  <span class="student-name-text">
-                                    {reg.firstname} {reg.lastname}
-                                  </span>
-                                </span>
-                                <span class="student-age">
-                                  {calculateAge(reg.dob)}
-                                </span>
-                                <span class="reg-date">
-                                  {formatDate(reg.created_at)}
-                                </span>
-                                <button
-                                  class="cancel-btn"
-                                  data-registration-id={reg.registration_id}
-                                  data-student-name={`${reg.firstname} ${reg.lastname}`}
-                                  data-activity-name={
-                                    activityInfo?.name || activityId
-                                  }
-                                  title="Cancel registration"
-                                >
-                                  <Icon
-                                    name="mdi:close-circle-outline"
-                                    width="16"
-                                    height="16"
-                                  />
-                                </button>
-                              </div>
-                              {(reg.answer || reg.note) && (
-                                <div class="student-notes">
-                                  {reg.answer && (
-                                    <span class="note-text">{reg.answer}</span>
-                                  )}
-                                  {reg.answer && reg.note && (
-                                    <span class="note-separator">·</span>
-                                  )}
-                                  {reg.note && (
-                                    <span class="note-text">{reg.note}</span>
-                                  )}
-                                </div>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
+                      {schedule && <p class="schedule">{schedule}</p>}
+                      {emailData.count > 0 && (
+                        <button
+                          class="email-list-btn"
+                          data-activity={activityId}
+                          data-activity-name={activityInfo?.name || activityId}
+                          data-emails={emailData.list}
+                          title="Show email list"
+                        >
+                          <Icon
+                            name="mdi:email-outline"
+                            width="16"
+                            height="16"
+                          />
+                          Email ({emailData.count})
+                        </button>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            </details>
-          )}
-          {/* Current Classes Section */}
-          {currentClasses.length > 0 && (
-            <details class="class-section" open>
-              <summary class="section-header">
-                <Icon name="mdi:play-circle" width="24" height="24" />
-                <span>Current Classes</span>
-                <span class="section-count">{currentClasses.length}</span>
-              </summary>
-              <div class="section-content">
-                {currentClasses.map(([activityId, regs]) => {
-                  const emailData =
-                    emailListsByActivity.get(activityId) ?? emptyEmailEntry();
-                  const activityInfo = activityMap.get(activityId);
-                  const schedule = getScheduleString(activityId);
-                  const capacity = getCapacityStatus(
-                    activityInfo?.sizeMax,
-                    regs.length
-                  );
-                  return (
-                    <div class="class-card">
-                      <div class="class-header">
-                        <div class="class-title">
-                          <a href={`/activities/${activityId}`}>
-                            {activityInfo?.name || activityId}
-                          </a>
-                          {activityInfo?.isCancelled && (
-                            <span class="status-badge cancelled">
-                              Cancelled
+                    {regs.length === 0 ? (
+                      <p class="no-registrations">No Registrations</p>
+                    ) : (
+                      <ul class="student-list">
+                        {regs.map(reg => (
+                          <li
+                            class="student-item"
+                            data-registration-id={reg.registration_id}
+                          >
+                            <div class="student-main">
+                              <span class="student-name">
+                                <Icon
+                                  name={paymentTypeIconName(reg.transaction_id)}
+                                  width="16"
+                                  height="16"
+                                  class="payment-type-icon"
+                                  aria-hidden="true"
+                                />
+                                <span class="student-name-text">
+                                  {reg.firstname} {reg.lastname}
+                                </span>
+                              </span>
+                              <span class="student-age">
+                                {calculateAge(reg.dob)}
+                              </span>
+                              <span class="reg-date">
+                                {formatDate(reg.created_at)}
+                              </span>
+                              <button
+                                class="cancel-btn"
+                                data-registration-id={reg.registration_id}
+                                data-student-name={`${reg.firstname} ${reg.lastname}`}
+                                data-activity-name={
+                                  activityInfo?.name || activityId
+                                }
+                                title="Cancel registration"
+                              >
+                                <Icon
+                                  name="mdi:close-circle-outline"
+                                  width="16"
+                                  height="16"
+                                />
+                              </button>
+                            </div>
+                            {(reg.answer || reg.note) && (
+                              <div class="student-notes">
+                                {reg.answer && (
+                                  <span class="note-text">{reg.answer}</span>
+                                )}
+                                {reg.answer && reg.note && (
+                                  <span class="note-separator">·</span>
+                                )}
+                                {reg.note && (
+                                  <span class="note-text">{reg.note}</span>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        )}
+        {/* Current Classes Section */}
+        {currentClasses.length > 0 && (
+          <details class="class-section" open>
+            <summary class="section-header">
+              <Icon name="mdi:play-circle" width="24" height="24" />
+              <span>Current Classes</span>
+              <span class="section-count">{currentClasses.length}</span>
+            </summary>
+            <div class="section-content">
+              {currentClasses.map(([activityId, regs]) => {
+                const emailData =
+                  emailListsByActivity.get(activityId) ?? emptyEmailEntry();
+                const activityInfo = activityMap.get(activityId);
+                const schedule = getScheduleString(activityId);
+                const capacity = getCapacityStatus(
+                  activityInfo?.sizeMax,
+                  regs.length
+                );
+                return (
+                  <div class="class-card">
+                    <div class="class-header">
+                      <div class="class-title">
+                        <a href={`/activities/${activityId}`}>
+                          {activityInfo?.name || activityId}
+                        </a>
+                        {activityInfo?.isCancelled && (
+                          <span class="status-badge cancelled">Cancelled</span>
+                        )}
+                        <span class="student-count">
+                          {regs.length} student{regs.length !== 1 ? 's' : ''}
+                          {activityInfo?.sizeMax !== undefined
+                            ? ` / ${activityInfo.sizeMax}`
+                            : ''}
+                        </span>
+                        {capacity.isFull && (
+                          <span class="status-badge full">Full</span>
+                        )}
+                        {!capacity.isFull &&
+                          capacity.spotsLeft !== null &&
+                          capacity.spotsLeft <= 2 && (
+                            <span class="status-badge low-spots">
+                              {capacity.spotsLeft} spot
+                              {capacity.spotsLeft !== 1 ? 's' : ''} left
                             </span>
                           )}
-                          <span class="student-count">
-                            {regs.length} student{regs.length !== 1 ? 's' : ''}
-                            {activityInfo?.sizeMax !== undefined
-                              ? ` / ${activityInfo.sizeMax}`
-                              : ''}
-                          </span>
-                          {capacity.isFull && (
-                            <span class="status-badge full">Full</span>
-                          )}
-                          {!capacity.isFull &&
-                            capacity.spotsLeft !== null &&
-                            capacity.spotsLeft <= 2 && (
-                              <span class="status-badge low-spots">
-                                {capacity.spotsLeft} spot
-                                {capacity.spotsLeft !== 1 ? 's' : ''} left
-                              </span>
-                            )}
-                        </div>
-                        {schedule && <p class="schedule">{schedule}</p>}
-                        {emailData.count > 0 && (
-                          <button
-                            class="email-list-btn"
-                            data-activity={activityId}
-                            data-activity-name={
-                              activityInfo?.name || activityId
-                            }
-                            data-emails={emailData.list}
-                            title="Show email list"
-                          >
-                            <Icon
-                              name="mdi:email-outline"
-                              width="16"
-                              height="16"
-                            />
-                            Email ({emailData.count})
-                          </button>
-                        )}
                       </div>
-                      {regs.length === 0 ? (
-                        <p class="no-registrations">No Registrations</p>
-                      ) : (
-                        <ul class="student-list">
-                          {regs.map(reg => (
-                            <li
-                              class="student-item"
-                              data-registration-id={reg.registration_id}
-                            >
-                              <div class="student-main">
-                                <span class="student-name">
-                                  <Icon
-                                    name={paymentTypeIconName(
-                                      reg.transaction_id
-                                    )}
-                                    width="16"
-                                    height="16"
-                                    class="payment-type-icon"
-                                    aria-hidden="true"
-                                  />
-                                  <span class="student-name-text">
-                                    {reg.firstname} {reg.lastname}
-                                  </span>
-                                </span>
-                                <span class="student-age">
-                                  {calculateAge(reg.dob)}
-                                </span>
-                                <span class="reg-date">
-                                  {formatDate(reg.created_at)}
-                                </span>
-                                <button
-                                  class="cancel-btn"
-                                  data-registration-id={reg.registration_id}
-                                  data-student-name={`${reg.firstname} ${reg.lastname}`}
-                                  data-activity-name={
-                                    activityInfo?.name || activityId
-                                  }
-                                  title="Cancel registration"
-                                >
-                                  <Icon
-                                    name="mdi:close-circle-outline"
-                                    width="16"
-                                    height="16"
-                                  />
-                                </button>
-                              </div>
-                              {(reg.answer || reg.note) && (
-                                <div class="student-notes">
-                                  {reg.answer && (
-                                    <span class="note-text">{reg.answer}</span>
-                                  )}
-                                  {reg.answer && reg.note && (
-                                    <span class="note-separator">·</span>
-                                  )}
-                                  {reg.note && (
-                                    <span class="note-text">{reg.note}</span>
-                                  )}
-                                </div>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
+                      {schedule && <p class="schedule">{schedule}</p>}
+                      {emailData.count > 0 && (
+                        <button
+                          class="email-list-btn"
+                          data-activity={activityId}
+                          data-activity-name={activityInfo?.name || activityId}
+                          data-emails={emailData.list}
+                          title="Show email list"
+                        >
+                          <Icon
+                            name="mdi:email-outline"
+                            width="16"
+                            height="16"
+                          />
+                          Email ({emailData.count})
+                        </button>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            </details>
-          )}
-        </>
-      )
-    }
+                    {regs.length === 0 ? (
+                      <p class="no-registrations">No Registrations</p>
+                    ) : (
+                      <ul class="student-list">
+                        {regs.map(reg => (
+                          <li
+                            class="student-item"
+                            data-registration-id={reg.registration_id}
+                          >
+                            <div class="student-main">
+                              <span class="student-name">
+                                <Icon
+                                  name={paymentTypeIconName(reg.transaction_id)}
+                                  width="16"
+                                  height="16"
+                                  class="payment-type-icon"
+                                  aria-hidden="true"
+                                />
+                                <span class="student-name-text">
+                                  {reg.firstname} {reg.lastname}
+                                </span>
+                              </span>
+                              <span class="student-age">
+                                {calculateAge(reg.dob)}
+                              </span>
+                              <span class="reg-date">
+                                {formatDate(reg.created_at)}
+                              </span>
+                              <button
+                                class="cancel-btn"
+                                data-registration-id={reg.registration_id}
+                                data-student-name={`${reg.firstname} ${reg.lastname}`}
+                                data-activity-name={
+                                  activityInfo?.name || activityId
+                                }
+                                title="Cancel registration"
+                              >
+                                <Icon
+                                  name="mdi:close-circle-outline"
+                                  width="16"
+                                  height="16"
+                                />
+                              </button>
+                            </div>
+                            {(reg.answer || reg.note) && (
+                              <div class="student-notes">
+                                {reg.answer && (
+                                  <span class="note-text">{reg.answer}</span>
+                                )}
+                                {reg.answer && reg.note && (
+                                  <span class="note-separator">·</span>
+                                )}
+                                {reg.note && (
+                                  <span class="note-text">{reg.note}</span>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        )}
+      </>
+    )}
 
     <!-- Cancel Confirmation Modal -->
     <dialog
@@ -647,18 +630,18 @@ function getCapacityStatus(
         </header>
         <div class="modal-body">
           <p id="cancel-message">
-            Are you sure you want to cancel <strong id="cancel-student-name"
-            ></strong>'s registration for <strong id="cancel-activity-name"
-            ></strong>?
+            Are you sure you want to cancel{' '}
+            <strong id="cancel-student-name"></strong>'s registration for{' '}
+            <strong id="cancel-activity-name"></strong>?
           </p>
           <p class="cancel-warning">This action cannot be undone.</p>
           <div class="cancel-actions">
-            <button class="cancel-action-btn cancel-no" id="cancel-no"
-              >No, Keep Registration</button
-            >
-            <button class="cancel-action-btn cancel-yes" id="cancel-yes"
-              >Yes, Cancel Registration</button
-            >
+            <button class="cancel-action-btn cancel-no" id="cancel-no">
+              No, Keep Registration
+            </button>
+            <button class="cancel-action-btn cancel-yes" id="cancel-yes">
+              Yes, Cancel Registration
+            </button>
           </div>
           <p id="cancel-feedback" class="cancel-feedback"></p>
         </div>

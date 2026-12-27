@@ -68,9 +68,11 @@ const instructorData =
   id={activityId}
   class:list={['activity-card', `kind-${kind}`]}
   data-start={Math.floor(firstDate.epochMilliseconds / 1000)}
-  data-end={lastDate
-    ? Math.floor(lastDate.epochMilliseconds / 1000)
-    : Math.floor(firstDate.epochMilliseconds / 1000)}
+  data-end={
+    lastDate
+      ? Math.floor(lastDate.epochMilliseconds / 1000)
+      : Math.floor(firstDate.epochMilliseconds / 1000)
+  }
   data-kind={kind}
 >
   <a href={`/activities/${activityId}`} class="card-link">
@@ -90,57 +92,51 @@ const instructorData =
         repeat={repeat}
         additionalDates={additionalDates}
       />
-      {
-        instructorData.length > 0 && (
-          <p class="instructors">
-            <strong>Instructor:</strong>{' '}
-            {instructorData.map((inst, i) => (
-              <>
-                <a href={`/instructors/${inst.id}`} class="instructor-link">
-                  {inst.name}
-                </a>
-                {i < instructorData.length - 1 ? ', ' : ''}
-              </>
-            ))}
-          </p>
-        )
-      }
+      {instructorData.length > 0 && (
+        <p class="instructors">
+          <strong>Instructor:</strong>{' '}
+          {instructorData.map((inst, i) => (
+            <>
+              <a href={`/instructors/${inst.id}`} class="instructor-link">
+                {inst.name}
+              </a>
+              {i < instructorData.length - 1 ? ', ' : ''}
+            </>
+          ))}
+        </p>
+      )}
       <p class="age-range">
         <strong>Ages:</strong>
         {formatAgeRange(ageMin, ageMax)}
       </p>
-      {
-        cost !== undefined && (
-          <p class="cost">
-            <strong>Cost:</strong> {cost === 0 ? 'Free' : `$${cost}`}
-          </p>
-        )
-      }
+      {cost !== undefined && (
+        <p class="cost">
+          <strong>Cost:</strong> {cost === 0 ? 'Free' : `$${cost}`}
+        </p>
+      )}
     </div>
 
     <div class="card-actions">
-      <a href={`/activities/${activityId}`} class="details-btn oswald-cta"
-        >View Details</a
-      >
-      {
-        showRegistrationCta && registerHref && (
-          <>
-            <a
-              href={registerHref}
-              class="register-btn oswald-cta"
-              target={typeof registration === 'string' ? '_blank' : undefined}
-              rel={
-                typeof registration === 'string'
-                  ? 'noopener noreferrer'
-                  : undefined
-              }
-            >
-              Register Now
-            </a>
-            <p class="registration-status" />
-          </>
-        )
-      }
+      <a href={`/activities/${activityId}`} class="details-btn oswald-cta">
+        View Details
+      </a>
+      {showRegistrationCta && registerHref && (
+        <>
+          <a
+            href={registerHref}
+            class="register-btn oswald-cta"
+            target={typeof registration === 'string' ? '_blank' : undefined}
+            rel={
+              typeof registration === 'string'
+                ? 'noopener noreferrer'
+                : undefined
+            }
+          >
+            Register Now
+          </a>
+          <p class="registration-status" />
+        </>
+      )}
     </div>
   </div>
 </article>

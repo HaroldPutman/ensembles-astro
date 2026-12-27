@@ -35,7 +35,7 @@ function loadPublicSans600(): Promise<ArrayBuffer> {
   if (!font600Promise) {
     const path = join(
       repoRoot(),
-      'node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff'
+      'node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2'
     );
     font600Promise = readFile(path).then(b =>
       b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)

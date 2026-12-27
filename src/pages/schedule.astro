@@ -170,37 +170,32 @@ const dateRangeStr =
     </header>
 
     <div class="schedule-content">
-      {
-        sortedDays.map(dayCode => {
-          const dayActivities = activitiesByDay.get(dayCode)!;
-          return (
-            <section class="day-section">
-              <h2 class="day-header">{dayCodeToName[dayCode]}</h2>
-              <ul class="activity-list">
-                {dayActivities.map(({ activity }) => (
-                  <li class="activity-item">
-                    <span class="time">
-                      {formatTime(activity.data.startTime)}
+      {sortedDays.map(dayCode => {
+        const dayActivities = activitiesByDay.get(dayCode)!;
+        return (
+          <section class="day-section">
+            <h2 class="day-header">{dayCodeToName[dayCode]}</h2>
+            <ul class="activity-list">
+              {dayActivities.map(({ activity }) => (
+                <li class="activity-item">
+                  <span class="time">
+                    {formatTime(activity.data.startTime)}
+                  </span>
+                  <a href={`/activities/${activity.id}`} class="activity-link">
+                    {activity.data.name}
+                    <span class="age-range">
+                      {formatAgeRange(
+                        activity.data.ageMin,
+                        activity.data.ageMax
+                      )}
                     </span>
-                    <a
-                      href={`/activities/${activity.id}`}
-                      class="activity-link"
-                    >
-                      {activity.data.name}
-                      <span class="age-range">
-                        {formatAgeRange(
-                          activity.data.ageMin,
-                          activity.data.ageMax
-                        )}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })
-      }
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
 
     <footer class="schedule-footer">
@@ -211,7 +206,9 @@ const dateRangeStr =
         class="schedule-qr-code"
       />
       <div>
-        <a href="/activities" class="register-link">CharlestownEnsembles.com</a>
+        <a href="/activities" class="register-link">
+          CharlestownEnsembles.com
+        </a>
       </div>
     </footer>
   </div>

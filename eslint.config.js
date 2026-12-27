@@ -79,6 +79,7 @@ export default [
       'node_modules/',
       'dist/',
       '.astro/',
+      '.netlify/',
       '*.min.js',
       '*.min.css',
       'package-lock.json',

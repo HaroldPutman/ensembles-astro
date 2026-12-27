@@ -80,33 +80,28 @@ const getScheduleDescription = () => {
 ---
 
 <div class:list={['activity-datetime', className]}>
-  {
-    count === 1 ? (
-      <p class="single-line">
-        <Icon name="mdi:calendar" /> {dayOfWeek} {startDateString},{' '}
+  {count === 1 ? (
+    <p class="single-line">
+      <Icon name="mdi:calendar" /> {dayOfWeek} {startDateString},{' '}
+      {adjStartTimeString} - {firstDateEndTimeString}
+    </p>
+  ) : (
+    <>
+      <p class="time-line">
+        <Icon name="mdi:access-time" /> {getScheduleDescription()}{' '}
         {adjStartTimeString} - {firstDateEndTimeString}
       </p>
-    ) : (
-      <>
-        <p class="time-line">
-          <Icon name="mdi:access-time" /> {getScheduleDescription()}{' '}
-          {adjStartTimeString} - {firstDateEndTimeString}
-        </p>
-        <p class="date-line">
-          <Icon name="mdi:calendar-repeat" /> {startDateString} -{' '}
-          {endDateString}
-        </p>
-        {!hasAdditionalMeetings && deviationNote && (
-          <p class="exception-line">{deviationNote}</p>
-        )}
-      </>
-    )
-  }
-  {
-    hasAdditionalMeetings && (
-      <p class="exception-line">With additional meetings</p>
-    )
-  }
+      <p class="date-line">
+        <Icon name="mdi:calendar-repeat" /> {startDateString} - {endDateString}
+      </p>
+      {!hasAdditionalMeetings && deviationNote && (
+        <p class="exception-line">{deviationNote}</p>
+      )}
+    </>
+  )}
+  {hasAdditionalMeetings && (
+    <p class="exception-line">With additional meetings</p>
+  )}
 </div>
 
 <style>

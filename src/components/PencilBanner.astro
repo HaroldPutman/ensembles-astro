@@ -16,27 +16,25 @@ const panels = await Promise.all(
 );
 ---
 
-{
-  panels.length > 0 && (
-    <aside id="pencil-banner" class="pencil-banner" hidden>
-      <div class="pencil-banner-inner">
-        {panels.map(({ id, startDate, endDate, Content }) => (
-          <div
-            class="pencil-banner-panel"
-            data-banner-id={id}
-            data-start-date={startDate}
-            data-end-date={endDate}
-            hidden
-          >
-            <div class="pencil-banner-content">
-              <Content />
-            </div>
+{panels.length > 0 && (
+  <aside id="pencil-banner" class="pencil-banner" hidden>
+    <div class="pencil-banner-inner">
+      {panels.map(({ id, startDate, endDate, Content }) => (
+        <div
+          class="pencil-banner-panel"
+          data-banner-id={id}
+          data-start-date={startDate}
+          data-end-date={endDate}
+          hidden
+        >
+          <div class="pencil-banner-content">
+            <Content />
           </div>
-        ))}
-      </div>
-    </aside>
-  )
-}
+        </div>
+      ))}
+    </div>
+  </aside>
+)}
 
 <script>
   import { selectPencilBanner, todayLocal } from '../lib/pencilBanner';

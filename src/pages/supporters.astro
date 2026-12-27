@@ -30,52 +30,50 @@ const supporters = filterActiveSupporters(allSupporters).sort(
       </p>
     </section>
 
-    {
-      supporters.length > 0 ? (
-        <section class="supporters-section" aria-label="Supporters">
-          <ul class="supporters-grid">
-            {supporters.map(supporter => (
-              <li class="supporter">
-                {supporter.data.website ? (
-                  <a
-                    href={supporter.data.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="supporter-link"
-                  >
-                    <div class="supporter-logo-wrap">
-                      <img
-                        src={supporter.data.logo}
-                        alt={supporter.data.name}
-                        class="supporter-logo"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span class="supporter-name">{supporter.data.name}</span>
-                  </a>
-                ) : (
-                  <div class="supporter-content">
-                    <div class="supporter-logo-wrap">
-                      <img
-                        src={supporter.data.logo}
-                        alt=""
-                        class="supporter-logo"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span class="supporter-name">{supporter.data.name}</span>
+    {supporters.length > 0 ? (
+      <section class="supporters-section" aria-label="Supporters">
+        <ul class="supporters-grid">
+          {supporters.map(supporter => (
+            <li class="supporter">
+              {supporter.data.website ? (
+                <a
+                  href={supporter.data.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="supporter-link"
+                >
+                  <div class="supporter-logo-wrap">
+                    <img
+                      src={supporter.data.logo}
+                      alt={supporter.data.name}
+                      class="supporter-logo"
+                      loading="lazy"
+                    />
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <section class="empty-section">
-          <p>Supporter listings will appear here soon.</p>
-        </section>
-      )
-    }
+                  <span class="supporter-name">{supporter.data.name}</span>
+                </a>
+              ) : (
+                <div class="supporter-content">
+                  <div class="supporter-logo-wrap">
+                    <img
+                      src={supporter.data.logo}
+                      alt=""
+                      class="supporter-logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <span class="supporter-name">{supporter.data.name}</span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : (
+      <section class="empty-section">
+        <p>Supporter listings will appear here soon.</p>
+      </section>
+    )}
   </div>
 </Layout>
 

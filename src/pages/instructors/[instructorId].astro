@@ -85,25 +85,21 @@ function getKindLabel(kind: string) {
     <!-- Header -->
     <header class="instructor-header">
       <div class="header-content">
-        {
-          instructor.data.image && (
-            <div class="instructor-photo">
-              <img src={instructor.data.image} alt={instructor.data.name} />
-            </div>
-          )
-        }
+        {instructor.data.image && (
+          <div class="instructor-photo">
+            <img src={instructor.data.image} alt={instructor.data.name} />
+          </div>
+        )}
         <div class="instructor-info">
           <h1>{instructor.data.name}</h1>
-          {
-            instructor.data.specialties &&
-              instructor.data.specialties.length > 0 && (
-                <div class="specialties">
-                  {instructor.data.specialties.map(specialty => (
-                    <span class="specialty-tag">{specialty}</span>
-                  ))}
-                </div>
-              )
-          }
+          {instructor.data.specialties &&
+            instructor.data.specialties.length > 0 && (
+              <div class="specialties">
+                {instructor.data.specialties.map(specialty => (
+                  <span class="specialty-tag">{specialty}</span>
+                ))}
+              </div>
+            )}
         </div>
       </div>
     </header>
@@ -118,41 +114,39 @@ function getKindLabel(kind: string) {
       </section>
 
       <!-- Current Activities -->
-      {
-        instructorActivities.length > 0 && (
-          <aside class="activities-section">
-            <h2>Classes & Activities</h2>
-            <div class="activities-list">
-              {instructorActivities.map(activity => {
-                const [firstDate] = getFirstAndLastDates(
-                  activity.data.startDate,
-                  activity.data.startTime,
-                  activity.data.duration,
-                  activity.data.repeat
-                );
-                return (
-                  <a href={`/activities/${activity.id}`} class="activity-item">
-                    <div class="activity-info">
-                      <span class="activity-type">
-                        {getKindLabel(activity.data.kind)}
-                      </span>
-                      <span class="activity-name">{activity.data.name}</span>
-                      <span class="activity-time">
-                        {firstDate.toLocaleString('en-US', { weekday: 'long' })}
-                        s at{' '}
-                        {firstDate.toLocaleString('en-US', {
-                          timeStyle: 'short',
-                        })}
-                      </span>
-                    </div>
-                    <Icon name="mdi:chevron-right" width="20" height="20" />
-                  </a>
-                );
-              })}
-            </div>
-          </aside>
-        )
-      }
+      {instructorActivities.length > 0 && (
+        <aside class="activities-section">
+          <h2>Classes & Activities</h2>
+          <div class="activities-list">
+            {instructorActivities.map(activity => {
+              const [firstDate] = getFirstAndLastDates(
+                activity.data.startDate,
+                activity.data.startTime,
+                activity.data.duration,
+                activity.data.repeat
+              );
+              return (
+                <a href={`/activities/${activity.id}`} class="activity-item">
+                  <div class="activity-info">
+                    <span class="activity-type">
+                      {getKindLabel(activity.data.kind)}
+                    </span>
+                    <span class="activity-name">{activity.data.name}</span>
+                    <span class="activity-time">
+                      {firstDate.toLocaleString('en-US', { weekday: 'long' })}s
+                      at{' '}
+                      {firstDate.toLocaleString('en-US', {
+                        timeStyle: 'short',
+                      })}
+                    </span>
+                  </div>
+                  <Icon name="mdi:chevron-right" width="20" height="20" />
+                </a>
+              );
+            })}
+          </div>
+        </aside>
+      )}
     </div>
 
     <!-- Back Link -->
